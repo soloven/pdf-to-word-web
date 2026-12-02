@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>__PAGE_TITLE__</title>
+  <meta name="description" content="__PAGE_DESCRIPTION__" />
+  <link rel="canonical" href="__PAGE_URL__" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="__PAGE_TITLE__" />
+  <meta property="og:description" content="__PAGE_DESCRIPTION__" />
+  <meta property="og:url" content="__PAGE_URL__" />
+  <meta property="og:locale" content="zh_TW" />
+  __ADSENSE_HEAD__
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+    }
+    .navbar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+    }
+    .nav-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary);
+      text-decoration: none;
+    }
+    .nav-links {
+      display: flex;
+      gap: 18px;
+      font-size: 14px;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .nav-links a:hover {
+      color: var(--primary);
+    }
+    .content {
+      max-width: 820px;
+      margin: 36px auto;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 36px 32px;
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.04);
+    }
+    h1 { font-size: 26px; margin-bottom: 8px; }
+    .meta { font-size: 13px; color: var(--muted); margin-bottom: 24px; }
+    h2 { font-size: 18px; margin-top: 26px; margin-bottom: 10px; color: #0f172a; }
+    p { margin-bottom: 14px; font-size: 15px; color: #334155; }
+    ul { margin: 0 0 14px 22px; font-size: 15px; color: #334155; }
+    li { margin-bottom: 8px; }
+    a { color: var(--primary); }
+    .back-btn {
+      display: inline-block;
+      margin-top: 24px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      background: #eff6ff;
+      color: var(--primary);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .back-btn:hover { background: #dbeafe; }
+    footer {
+      text-align: center;
+      padding: 24px 16px 36px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    footer a { color: var(--muted); text-decoration: none; margin: 0 8px; }
+    footer a:hover { color: var(--primary); }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="/" class="brand">__SITE_NAME__</a>
+      <div class="nav-links">
+        <a href="/">回到轉檔工具</a>
+        <a href="/about">關於我們</a>
+        <a href="/privacy">隱私權政策</a>
+        <a href="/terms">使用條款</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="content">
+    __PAGE_BODY__
+    <a href="/" class="back-btn">← 返回 PDF 轉 Word 工具</a>
+  </main>
+
+  <footer>
+    <a href="/">首頁</a> · <a href="/about">關於我們</a> · <a href="/privacy">隱私權政策</a> · <a href="/terms">使用條款</a>
+    <div style="margin-top: 8px;">© 2026 __SITE_NAME__</div>
+  </footer>
+</body>
+</html>
