@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>免費 PDF 分割線上工具｜提取指定頁數與拆頁（免上傳）— __SITE_NAME__</title>
+  <meta name="description" content="免費線上 PDF 分割與提取頁面工具，輸入頁碼範圍（如 1-3, 5, 8-10）即可秒速擷取成新 PDF。全程於瀏覽器本機運算，檔案不上傳伺服器。" />
+  <meta name="keywords" content="PDF分割, 拆分PDF, PDF提取頁面, 免費PDF分割, 線上PDF拆頁" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="__SITE_URL__/split-pdf" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="__SITE_NAME__" />
+  <meta property="og:title" content="免費 PDF 分割線上工具｜__SITE_NAME__" />
+  <meta property="og:description" content="快速輸入頁碼範圍擷取所需頁面，100% 瀏覽器本機處理，免上傳更安心。" />
+  <meta property="og:url" content="__SITE_URL__/split-pdf" />
+  <meta property="og:locale" content="zh_TW" />
+
+  __ADSENSE_HEAD__
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "__SITE_NAME__ PDF 分割工具",
+        "url": "__SITE_URL__/split-pdf",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "All",
+        "inLanguage": "zh-Hant",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TWD" },
+        "description": "免費線上 PDF 分割與頁面擷取工具，全程於瀏覽器本機完成，檔案不上傳伺服器。"
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "如何指定要提取的 PDF 頁數範圍？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "上傳 PDF 後，在頁碼欄位輸入例如 1-3, 5, 8-10 即可提取第 1 至 3 頁、第 5 頁與第 8 至 10 頁，也支援一鍵選擇奇數頁或偶數頁。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "PDF 分割會上傳我的檔案嗎？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "不會。所有拆頁與重新封裝都在您的瀏覽器本機完成，檔案不會傳送到遠端伺服器。"
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js" defer></script>
+
+  <style>
+    :root {
+      --bg-start: #f4f7fb;
+      --bg-end: #e9eff8;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --success-bg: #ecfdf5;
+      --success-border: #a7f3d0;
+      --success-text: #065f46;
+      --error-bg: #fef2f2;
+      --error-border: #fecaca;
+      --error-text: #991b1b;
+      --shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", -apple-system, sans-serif;
+      background: linear-gradient(180deg, var(--bg-start) 0%, var(--bg-end) 420px, #f8fafc 420px);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .navbar { background: rgba(255,255,255,0.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border-light); position: sticky; top: 0; z-index: 20; }
+    .nav-inner { max-width: 980px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .brand { font-size: 18px; font-weight: 800; color: var(--primary); text-decoration: none; }
+    .nav-links { display: flex; gap: 18px; font-size: 14px; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    .nav-links a:hover, .nav-links a.active { color: var(--primary); font-weight: 700; }
+
+    .ad-slot { max-width: 760px; margin: 20px auto; text-align: center; }
+    .ad-slot-inactive { display: none; }
+    .ad-slot-active { display: block; min-height: 90px; padding: 8px; border-radius: 12px; background: rgba(255,255,255,0.6); border: 1px dashed #cbd5e1; }
+    .ad-label { font-size: 11px; color: #94a3b8; margin-bottom: 4px; }
+
+    .hero-wrap { padding: 32px 20px 24px; }
+    .container { width: 100%; max-width: 620px; margin: 0 auto; background: var(--card-bg); border-radius: 20px; box-shadow: var(--shadow); padding: 36px 32px 28px; }
+    .header { text-align: center; margin-bottom: 24px; }
+    .badge { display: inline-block; font-size: 12px; font-weight: 600; color: #047857; background: #ecfdf5; padding: 4px 12px; border-radius: 999px; margin-bottom: 12px; }
+    .header h1 { font-size: 28px; font-weight: 800; margin-bottom: 8px; }
+    .header p { font-size: 14px; color: var(--muted); }
+
+    .drop-zone { border: 2px dashed var(--border); border-radius: 16px; padding: 32px 20px; text-align: center; cursor: pointer; transition: all 0.2s ease; background: #f8fafc; }
+    .drop-zone:hover, .drop-zone.drag-over { border-color: var(--primary); background: var(--primary-soft); }
+    .drop-title { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+    .drop-subtitle { font-size: 13px; color: var(--muted); }
+    .drop-subtitle span { color: var(--primary); font-weight: 600; text-decoration: underline; }
+    #fileInput { display: none; }
+
+    .panel { display: none; margin-top: 20px; padding: 18px; border-radius: 14px; background: #f8fafc; border: 1px solid var(--border-light); }
+    .panel.show { display: block; }
+    .file-summary { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; }
+    .file-name { font-size: 14px; font-weight: 700; word-break: break-all; }
+    .page-badge { flex-shrink: 0; font-size: 12px; font-weight: 700; color: var(--primary); background: var(--primary-soft); padding: 4px 10px; border-radius: 999px; }
+
+    .label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    .text-input { width: 100%; padding: 11px 14px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; font-family: inherit; }
+    .text-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+
+    .quick-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .pill { border: 1px solid var(--border-light); background: #fff; color: var(--text); padding: 5px 10px; border-radius: 999px; font-size: 12px; cursor: pointer; }
+    .pill:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+
+    .actions { margin-top: 20px; display: flex; gap: 10px; }
+    .btn { width: 100%; padding: 13px 20px; border: none; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.2s ease; }
+    .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 6px 16px rgba(37,99,235,0.22); }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); transform: translateY(-1px); }
+    .btn-primary:disabled { background: #94a3b8; box-shadow: none; cursor: not-allowed; }
+
+    .alert { display: none; margin-top: 16px; padding: 14px 16px; border-radius: 12px; font-size: 14px; }
+    .alert.show { display: block; }
+    .alert-success { background: var(--success-bg); border: 1px solid var(--success-border); color: var(--success-text); }
+    .alert-error { background: var(--error-bg); border: 1px solid var(--error-border); color: var(--error-text); }
+    .card-note { margin-top: 20px; padding-top: 14px; border-top: 1px solid #f1f5f9; text-align: center; font-size: 12px; color: var(--muted); }
+
+    .seo-section { max-width: 920px; margin: 36px auto; padding: 0 20px; }
+    .section-title { font-size: 22px; font-weight: 700; text-align: center; margin-bottom: 20px; }
+    .steps-box { background: #fff; border: 1px solid var(--border-light); border-radius: 16px; padding: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+    .step-item { display: flex; gap: 12px; }
+    .step-num { flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--primary-soft); color: var(--primary); font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+    .step-item h3 { font-size: 15px; margin-bottom: 4px; }
+    .step-item p { font-size: 13.5px; color: var(--muted); }
+    .faq-list { display: flex; flex-direction: column; gap: 12px; }
+    .faq-item { background: #fff; border: 1px solid var(--border-light); border-radius: 12px; padding: 16px 20px; }
+    .faq-item summary { font-size: 15px; font-weight: 600; cursor: pointer; }
+    .faq-item p { margin-top: 8px; font-size: 14px; color: #475569; }
+
+    .site-footer { margin-top: 56px; background: #fff; border-top: 1px solid var(--border-light); padding: 28px 20px 36px; text-align: center; font-size: 13px; color: var(--muted); }
+    .footer-links { margin-bottom: 10px; display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; }
+    .footer-links a { color: var(--muted); text-decoration: none; }
+    .footer-links a:hover { color: var(--primary); }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="/" class="brand">__SITE_NAME__</a>
+      <div class="nav-links">
+        <a href="/">PDF 轉 Word</a>
+        <a href="/merge-pdf">PDF 合併</a>
+        <a href="/split-pdf" class="active">PDF 分割</a>
+        <a href="/image-to-pdf">圖片轉 PDF</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="ad-slot __ADSENSE_CLASS__">
+    <div class="ad-label">廣告</div>
+    <ins class="adsbygoogle" style="display:block" data-ad-client="__ADSENSE_CLIENT__" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  </div>
+
+  <div class="hero-wrap">
+    <main class="container">
+      <header class="header">
+        <div class="badge">100% 瀏覽器本機處理・不上傳伺服器</div>
+        <h1>PDF 分割與提取頁面</h1>
+        <p>輸入想保留的頁碼範圍（例如 <code>1-3, 5, 8-10</code>），秒速擷取成新的 PDF 檔案。</p>
+      </header>
+
+      <div id="dropZone" class="drop-zone" role="button" tabindex="0">
+        <div class="drop-title">將 PDF 檔案拖曳至此處</div>
+        <div class="drop-subtitle">或 <span>點擊選取檔案</span></div>
+        <input type="file" id="fileInput" accept=".pdf,application/pdf" />
+      </div>
+
+      <div id="panel" class="panel">
+        <div class="file-summary">
+          <div id="fileName" class="file-name"></div>
+          <div id="pageBadge" class="page-badge"></div>
+        </div>
+        <label class="label" for="rangeInput">輸入要提取的頁碼範圍（用逗號分隔）：</label>
+        <input id="rangeInput" class="text-input" type="text" placeholder="例如：1-3, 5, 8-10" />
+        <div class="quick-pills">
+          <button type="button" class="pill" id="btnFirst">僅第 1 頁</button>
+          <button type="button" class="pill" id="btnOdd">全部奇數頁</button>
+          <button type="button" class="pill" id="btnEven">全部偶數頁</button>
+          <button type="button" class="pill" id="btnHalf">前半部頁面</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="splitBtn" class="btn btn-primary" disabled>開始提取並下載 PDF</button>
+      </div>
+
+      <div id="successAlert" class="alert alert-success"></div>
+      <div id="errorAlert" class="alert alert-error"></div>
+
+      <div class="card-note">
+        隱私安全保證：所有分割運算皆於您的瀏覽器本機完成，檔案絕不離開您的電腦或手機。
+      </div>
+    </main>
+  </div>
+
+  <div class="ad-slot __ADSENSE_CLASS__">
+    <div class="ad-label">廣告</div>
+    <ins class="adsbygoogle" style="display:block" data-ad-client="__ADSENSE_CLIENT__" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  </div>
+
+  <section class="seo-section">
+    <h2 class="section-title">三步驟快速分割 PDF 頁面</h2>
+    <div class="steps-box">
+      <div class="step-item">
+        <div class="step-num">1</div>
+        <div><h3>選取 PDF 檔案</h3><p>拖曳或選擇您的 PDF，系統會立即顯示總頁數。</p></div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">2</div>
+        <div><h3>輸入頁碼範圍</h3><p>自由輸入單頁或區間（如 <code>1-3, 6</code>），或使用一鍵奇偶頁快捷鈕。</p></div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">3</div>
+        <div><h3>即時下載新 PDF</h3><p>點擊按鈕即於本機無損匯出擷取後的 PDF，原檔不會被修改。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="seo-section">
+    <h2 class="section-title">常見問題（FAQ）</h2>
+    <div class="faq-list">
+      <details class="faq-item" open>
+        <summary>可以從幾百頁的 PDF 中只抽出特定幾頁嗎？</summary>
+        <p>可以！只要輸入想保留的頁碼（例如 <code>2, 5-8, 12</code>），就會精準抽取出指定頁面並重新存成一份全新的 PDF。</p>
+      </details>
+      <details class="faq-item">
+        <summary>PDF 分割會破壞原本的文字清晰度嗎？</summary>
+        <p>不會。本工具直接複製原始 PDF 頁面物件，所有文字、超連結與圖片解析度皆無損保留。</p>
+      </details>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="footer-links">
+      <a href="/">PDF 轉 Word</a>
+      <a href="/merge-pdf">PDF 合併</a>
+      <a href="/split-pdf">PDF 分割</a>
+      <a href="/image-to-pdf">圖片轉 PDF</a>
+      <a href="/about">關於我們</a>
+      <a href="/privacy">隱私權政策</a>
+      <a href="/terms">使用條款</a>
+    </div>
+    <div>© 2026 __SITE_NAME__</div>
+  </footer>
+
+  <script>
+    const dropZone = document.getElementById("dropZone");
+    const fileInput = document.getElementById("fileInput");
+    const panel = document.getElementById("panel");
+    const fileNameEl = document.getElementById("fileName");
+    const pageBadge = document.getElementById("pageBadge");
+    const rangeInput = document.getElementById("rangeInput");
+    const splitBtn = document.getElementById("splitBtn");
+    const successAlert = document.getElementById("successAlert");
+    const errorAlert = document.getElementById("errorAlert");
+
+    let currentFile = null;
+    let currentBytes = null;
+    let totalPages = 0;
+
+    function hideAlerts() {
+      successAlert.classList.remove("show");
+      errorAlert.classList.remove("show");
+    }
+    function showError(msg) { hideAlerts(); errorAlert.textContent = msg; errorAlert.classList.add("show"); }
+    function showSuccess(msg) { hideAlerts(); successAlert.textContent = msg; successAlert.classList.add("show"); }
+
+    function parsePageRanges(input, maxPage) {
+      const parts = input.split(",").map((s) => s.trim()).filter(Boolean);
+      if (!parts.length) throw new Error("請輸入要提取的頁碼範圍（例如 1-3, 5）。");
+      const indices = [];
+      for (const part of parts) {
+        if (part.includes("-")) {
+          const [aStr, bStr] = part.split("-").map((s) => s.trim());
+          const start = Number(aStr);
+          const end = Number(bStr);
+          if (!Number.isInteger(start) || !Number.isInteger(end) || start < 1 || end > maxPage || start > end) {
+            throw new Error(`頁碼範圍「${part}」無效，請輸入 1 到 ${maxPage} 之間的正確頁碼。`);
+          }
+          for (let p = start; p <= end; p++) indices.push(p - 1);
+        } else {
+          const p = Number(part);
+          if (!Number.isInteger(p) || p < 1 || p > maxPage) {
+            throw new Error(`頁碼「${part}」超出範圍（本檔共 ${maxPage} 頁）。`);
+          }
+          indices.push(p - 1);
+        }
+      }
+      return indices;
+    }
+
+    async function loadFile(file) {
+      hideAlerts();
+      if (!file.name.toLowerCase().endsWith(".pdf")) {
+        showError("檔案格式錯誤：請選擇 .pdf 檔案。");
+        return;
+      }
+      if (!window.PDFLib) {
+        showError("PDF 引擎仍在載入中，請稍候 1 秒再試。");
+        return;
+      }
+      try {
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        const pdf = await window.PDFLib.PDFDocument.load(bytes);
+        currentFile = file;
+        currentBytes = bytes;
+        totalPages = pdf.getPageCount();
+        fileNameEl.textContent = file.name;
+        pageBadge.textContent = `共 ${totalPages} 頁`;
+        rangeInput.value = totalPages > 1 ? `1-${Math.min(3, totalPages)}` : "1";
+        panel.classList.add("show");
+        splitBtn.disabled = false;
+      } catch (err) {
+        showError("無法讀取此 PDF：檔案可能已損毀或受密碼加密保護。");
+      }
+    }
+
+    document.getElementById("btnFirst").addEventListener("click", () => { rangeInput.value = "1"; });
+    document.getElementById("btnOdd").addEventListener("click", () => {
+      const pages = [];
+      for (let i = 1; i <= totalPages; i += 2) pages.push(i);
+      rangeInput.value = pages.join(", ");
+    });
+    document.getElementById("btnEven").addEventListener("click", () => {
+      const pages = [];
+      for (let i = 2; i <= totalPages; i += 2) pages.push(i);
+      rangeInput.value = pages.length ? pages.join(", ") : "1";
+    });
+    document.getElementById("btnHalf").addEventListener("click", () => {
+      const mid = Math.max(1, Math.ceil(totalPages / 2));
+      rangeInput.value = mid > 1 ? `1-${mid}` : "1";
+    });
+
+    dropZone.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", (e) => { if (e.target.files?.[0]) loadFile(e.target.files[0]); fileInput.value = ""; });
+    ["dragenter", "dragover"].forEach((ev) => dropZone.addEventListener(ev, (e) => { e.preventDefault(); dropZone.classList.add("drag-over"); }));
+    ["dragleave", "drop"].forEach((ev) => dropZone.addEventListener(ev, (e) => { e.preventDefault(); dropZone.classList.remove("drag-over"); }));
+    dropZone.addEventListener("drop", (e) => { if (e.dataTransfer?.files?.[0]) loadFile(e.dataTransfer.files[0]); });
+    window.addEventListener("dragover", (e) => e.preventDefault());
+    window.addEventListener("drop", (e) => e.preventDefault());
+
+    splitBtn.addEventListener("click", async () => {
+      if (!currentBytes) return;
+      hideAlerts();
+      splitBtn.disabled = true;
+      splitBtn.textContent = "正在本機提取頁面...";
+      try {
+        const pageIndices = parsePageRanges(rangeInput.value, totalPages);
+        const srcPdf = await window.PDFLib.PDFDocument.load(currentBytes);
+        const outPdf = await window.PDFLib.PDFDocument.create();
+        const copied = await outPdf.copyPages(srcPdf, pageIndices);
+        copied.forEach((p) => outPdf.addPage(p));
+        const outBytes = await outPdf.save();
+
+        const baseName = currentFile.name.replace(/\.pdf$/i, "");
+        const outName = `${baseName}_split.pdf`;
+        const blob = new Blob([outBytes], { type: "application/pdf" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = outName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        showSuccess(`提取完成！已自動下載「${outName}」（共 ${pageIndices.length} 頁）。`);
+      } catch (err) {
+        showError(err.message || "分割失敗，請確認頁碼格式是否正確。");
+      } finally {
+        splitBtn.disabled = false;
+        splitBtn.textContent = "開始提取並下載 PDF";
+      }
+    });
+
+    if ("__ADSENSE_CLIENT__") {
+      document.querySelectorAll(".adsbygoogle").forEach(() => {
+        try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (_) {}
+      });
+    }
+  </script>
+</body>
+</html>

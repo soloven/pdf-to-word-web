@@ -178,13 +178,37 @@ async def health_check() -> dict[str, str]:
     return {"status": "ok"}
 
 
+def serve_html_template(filename: str) -> HTMLResponse:
+    """讀取並渲染指定的 HTML 樣板。"""
+    file_path = TEMPLATES_DIR / filename
+    if not file_path.exists():
+        raise HTTPException(status_code=500, detail=f"找不到前端網頁檔案 templates/{filename}。")
+    html_content = file_path.read_text(encoding="utf-8")
+    return HTMLResponse(content=render_template_vars(html_content))
+
+
 @app.get("/", response_class=HTMLResponse)
 async def serve_index() -> HTMLResponse:
-    """提供 SEO 最佳化的繁體中文主頁。"""
-    if not INDEX_HTML_PATH.exists():
-        raise HTTPException(status_code=500, detail="找不到前端網頁檔案 templates/index.html。")
-    html_content = INDEX_HTML_PATH.read_text(encoding="utf-8")
-    return HTMLResponse(content=render_template_vars(html_content))
+    """提供 SEO 最佳化的繁體中文主頁（PDF 轉 Word）。"""
+    return serve_html_template("index.html")
+
+
+@app.get("/merge-pdf", response_class=HTMLResponse)
+async def serve_merge_pdf() -> HTMLResponse:
+    """提供純瀏覽器本機運算的 PDF 合併工具頁。"""
+    return serve_html_template("merge_pdf.html")
+
+
+@app.get("/split-pdf", response_class=HTMLResponse)
+async def serve_split_pdf() -> HTMLResponse:
+    """提供純瀏覽器本機運算的 PDF 分割工具頁。"""
+    return serve_html_template("split_pdf.html")
+
+
+@app.get("/image-to-pdf", response_class=HTMLResponse)
+async def serve_image_to_pdf() -> HTMLResponse:
+    """提供純瀏覽器本機運算的圖片轉 PDF 工具頁。"""
+    return serve_html_template("image_to_pdf.html")
 
 
 @app.get("/privacy", response_class=HTMLResponse)
@@ -294,6 +318,9 @@ async def robots_txt() -> PlainTextResponse:
 async def sitemap_xml() -> Response:
     urls = [
         ("/", "weekly", "1.0"),
+        ("/merge-pdf", "weekly", "0.9"),
+        ("/split-pdf", "weekly", "0.9"),
+        ("/image-to-pdf", "weekly", "0.9"),
         ("/about", "monthly", "0.6"),
         ("/privacy", "monthly", "0.5"),
         ("/terms", "monthly", "0.5"),

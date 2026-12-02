@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>免費 PDF 合併線上工具｜多份 PDF 一鍵合併（免上傳更安全）— __SITE_NAME__</title>
+  <meta name="description" content="免費線上 PDF 合併工具，支援拖曳多份 PDF 自由調整順序並一鍵合併成單一檔案。全程於瀏覽器本機處理，檔案不上傳伺服器、免註冊免安裝。" />
+  <meta name="keywords" content="PDF合併, 合併PDF, 免費PDF合併, 線上合併PDF, 多個PDF合併成一個" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="__SITE_URL__/merge-pdf" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="__SITE_NAME__" />
+  <meta property="og:title" content="免費 PDF 合併線上工具｜__SITE_NAME__" />
+  <meta property="og:description" content="拖曳多份 PDF 自由排序並一鍵合併，全程於瀏覽器本機處理，免上傳更安全。" />
+  <meta property="og:url" content="__SITE_URL__/merge-pdf" />
+  <meta property="og:locale" content="zh_TW" />
+
+  __ADSENSE_HEAD__
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "__SITE_NAME__ PDF 合併工具",
+        "url": "__SITE_URL__/merge-pdf",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "All",
+        "inLanguage": "zh-Hant",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TWD" },
+        "description": "免費線上 PDF 合併工具，全程於瀏覽器本機完成，支援自由排序且檔案不上傳伺服器。"
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "合併 PDF 時檔案會上傳到伺服器嗎？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "不會！本工具 100% 在您的瀏覽器本機內完成合併運算，檔案完全不會上傳到任何外部伺服器，速度極快且隱私最安全。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "可以自由調整 PDF 合併的順序嗎？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "可以。加入多個 PDF 檔案後，只要點擊每個檔案右側的上移（▲）或下移（▼）按鈕，即可自由調整合併順序。"
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js" defer></script>
+
+  <style>
+    :root {
+      --bg-start: #f4f7fb;
+      --bg-end: #e9eff8;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --success-bg: #ecfdf5;
+      --success-border: #a7f3d0;
+      --success-text: #065f46;
+      --error-bg: #fef2f2;
+      --error-border: #fecaca;
+      --error-text: #991b1b;
+      --shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", -apple-system, sans-serif;
+      background: linear-gradient(180deg, var(--bg-start) 0%, var(--bg-end) 420px, #f8fafc 420px);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .navbar { background: rgba(255,255,255,0.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border-light); position: sticky; top: 0; z-index: 20; }
+    .nav-inner { max-width: 980px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .brand { font-size: 18px; font-weight: 800; color: var(--primary); text-decoration: none; }
+    .nav-links { display: flex; gap: 18px; font-size: 14px; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    .nav-links a:hover, .nav-links a.active { color: var(--primary); font-weight: 700; }
+
+    .ad-slot { max-width: 760px; margin: 20px auto; text-align: center; }
+    .ad-slot-inactive { display: none; }
+    .ad-slot-active { display: block; min-height: 90px; padding: 8px; border-radius: 12px; background: rgba(255,255,255,0.6); border: 1px dashed #cbd5e1; }
+    .ad-label { font-size: 11px; color: #94a3b8; margin-bottom: 4px; }
+
+    .hero-wrap { padding: 32px 20px 24px; }
+    .container { width: 100%; max-width: 640px; margin: 0 auto; background: var(--card-bg); border-radius: 20px; box-shadow: var(--shadow); padding: 36px 32px 28px; }
+    .header { text-align: center; margin-bottom: 24px; }
+    .badge { display: inline-block; font-size: 12px; font-weight: 600; color: #047857; background: #ecfdf5; padding: 4px 12px; border-radius: 999px; margin-bottom: 12px; }
+    .header h1 { font-size: 28px; font-weight: 800; margin-bottom: 8px; }
+    .header p { font-size: 14px; color: var(--muted); }
+
+    .drop-zone { border: 2px dashed var(--border); border-radius: 16px; padding: 32px 20px; text-align: center; cursor: pointer; transition: all 0.2s ease; background: #f8fafc; }
+    .drop-zone:hover, .drop-zone.drag-over { border-color: var(--primary); background: var(--primary-soft); }
+    .drop-title { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+    .drop-subtitle { font-size: 13px; color: var(--muted); }
+    .drop-subtitle span { color: var(--primary); font-weight: 600; text-decoration: underline; }
+    #fileInput { display: none; }
+
+    .file-list { margin-top: 18px; display: flex; flex-direction: column; gap: 10px; }
+    .file-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: 12px; background: #f8fafc; border: 1px solid var(--border-light); }
+    .file-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .file-idx { width: 26px; height: 26px; border-radius: 8px; background: var(--primary-soft); color: var(--primary); font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .file-meta { min-width: 0; }
+    .file-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 310px; }
+    .file-sub { font-size: 12px; color: var(--muted); }
+    .file-controls { display: flex; gap: 4px; flex-shrink: 0; }
+    .icon-btn { border: 1px solid var(--border-light); background: #fff; color: var(--text); padding: 4px 8px; border-radius: 8px; font-size: 12px; cursor: pointer; }
+    .icon-btn:hover:not(:disabled) { background: #e2e8f0; }
+    .icon-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .icon-btn.del { color: #dc2626; }
+
+    .actions { margin-top: 20px; display: flex; gap: 10px; }
+    .btn { width: 100%; padding: 13px 20px; border: none; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.2s ease; }
+    .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 6px 16px rgba(37,99,235,0.22); }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); transform: translateY(-1px); }
+    .btn-primary:disabled { background: #94a3b8; box-shadow: none; cursor: not-allowed; }
+    .btn-secondary { background: #f1f5f9; color: var(--text); width: auto; white-space: nowrap; }
+    .btn-secondary:hover { background: var(--border-light); }
+
+    .alert { display: none; margin-top: 16px; padding: 14px 16px; border-radius: 12px; font-size: 14px; }
+    .alert.show { display: block; }
+    .alert-success { background: var(--success-bg); border: 1px solid var(--success-border); color: var(--success-text); }
+    .alert-error { background: var(--error-bg); border: 1px solid var(--error-border); color: var(--error-text); }
+    .card-note { margin-top: 20px; padding-top: 14px; border-top: 1px solid #f1f5f9; text-align: center; font-size: 12px; color: var(--muted); }
+
+    .seo-section { max-width: 920px; margin: 36px auto; padding: 0 20px; }
+    .section-title { font-size: 22px; font-weight: 700; text-align: center; margin-bottom: 20px; }
+    .steps-box { background: #fff; border: 1px solid var(--border-light); border-radius: 16px; padding: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+    .step-item { display: flex; gap: 12px; }
+    .step-num { flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--primary-soft); color: var(--primary); font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+    .step-item h3 { font-size: 15px; margin-bottom: 4px; }
+    .step-item p { font-size: 13.5px; color: var(--muted); }
+    .faq-list { display: flex; flex-direction: column; gap: 12px; }
+    .faq-item { background: #fff; border: 1px solid var(--border-light); border-radius: 12px; padding: 16px 20px; }
+    .faq-item summary { font-size: 15px; font-weight: 600; cursor: pointer; }
+    .faq-item p { margin-top: 8px; font-size: 14px; color: #475569; }
+
+    .site-footer { margin-top: 56px; background: #fff; border-top: 1px solid var(--border-light); padding: 28px 20px 36px; text-align: center; font-size: 13px; color: var(--muted); }
+    .footer-links { margin-bottom: 10px; display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; }
+    .footer-links a { color: var(--muted); text-decoration: none; }
+    .footer-links a:hover { color: var(--primary); }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="/" class="brand">__SITE_NAME__</a>
+      <div class="nav-links">
+        <a href="/">PDF 轉 Word</a>
+        <a href="/merge-pdf" class="active">PDF 合併</a>
+        <a href="/split-pdf">PDF 分割</a>
+        <a href="/image-to-pdf">圖片轉 PDF</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="ad-slot __ADSENSE_CLASS__">
+    <div class="ad-label">廣告</div>
+    <ins class="adsbygoogle" style="display:block" data-ad-client="__ADSENSE_CLIENT__" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  </div>
+
+  <div class="hero-wrap">
+    <main class="container">
+      <header class="header">
+        <div class="badge">100% 瀏覽器本機處理・不上傳伺服器</div>
+        <h1>PDF 合併工具</h1>
+        <p>一次選取多份 PDF，自由調整合併順序，秒速合成單一 PDF 並自動下載。</p>
+      </header>
+
+      <div id="dropZone" class="drop-zone" role="button" tabindex="0">
+        <div class="drop-title">將多個 PDF 檔案拖曳至此處</div>
+        <div class="drop-subtitle">或 <span>點擊選取檔案</span>（可分批加入多個 PDF）</div>
+        <input type="file" id="fileInput" accept=".pdf,application/pdf" multiple />
+      </div>
+
+      <div id="fileList" class="file-list"></div>
+
+      <div class="actions">
+        <button type="button" id="mergeBtn" class="btn btn-primary" disabled>開始合併 PDF（需至少 2 個檔案）</button>
+        <button type="button" id="clearBtn" class="btn btn-secondary" style="display:none;">全部清除</button>
+      </div>
+
+      <div id="successAlert" class="alert alert-success"></div>
+      <div id="errorAlert" class="alert alert-error"></div>
+
+      <div class="card-note">
+        隱私安全保證：所有合併運算皆於您的瀏覽器本機完成，檔案絕不離開您的電腦或手機。
+      </div>
+    </main>
+  </div>
+
+  <div class="ad-slot __ADSENSE_CLASS__">
+    <div class="ad-label">廣告</div>
+    <ins class="adsbygoogle" style="display:block" data-ad-client="__ADSENSE_CLIENT__" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  </div>
+
+  <section class="seo-section">
+    <h2 class="section-title">如何將多個 PDF 合併成一個檔案？</h2>
+    <div class="steps-box">
+      <div class="step-item">
+        <div class="step-num">1</div>
+        <div><h3>加入多份 PDF</h3><p>拖曳或點擊選取兩份以上的 PDF，系統會即時顯示每份檔案的頁數。</p></div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">2</div>
+        <div><h3>調整合併順序</h3><p>使用上移（▲）與下移（▼）按鈕自由排列檔案先後順序。</p></div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">3</div>
+        <div><h3>一鍵合併下載</h3><p>點擊「開始合併 PDF」，瀏覽器即時在本機合成並下載 <code>merged.pdf</code>。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="seo-section">
+    <h2 class="section-title">常見問題（FAQ）</h2>
+    <div class="faq-list">
+      <details class="faq-item" open>
+        <summary>合併 PDF 時檔案會上傳到網路嗎？</summary>
+        <p>完全不會！本工具直接在您的瀏覽器內部處理 PDF 頁面合併，不經過任何遠端伺服器，處理機密報表或合約也更安心。</p>
+      </details>
+      <details class="faq-item">
+        <summary>合併後的 PDF 畫質會變差嗎？</summary>
+        <p>不會。本工具採用無損頁面複製技術，原始 PDF 的文字、向量圖與圖片解析度都會完整保留。</p>
+      </details>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="footer-links">
+      <a href="/">PDF 轉 Word</a>
+      <a href="/merge-pdf">PDF 合併</a>
+      <a href="/split-pdf">PDF 分割</a>
+      <a href="/image-to-pdf">圖片轉 PDF</a>
+      <a href="/about">關於我們</a>
+      <a href="/privacy">隱私權政策</a>
+      <a href="/terms">使用條款</a>
+    </div>
+    <div>© 2026 __SITE_NAME__</div>
+  </footer>
+
+  <script>
+    const dropZone = document.getElementById("dropZone");
+    const fileInput = document.getElementById("fileInput");
+    const fileListEl = document.getElementById("fileList");
+    const mergeBtn = document.getElementById("mergeBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const successAlert = document.getElementById("successAlert");
+    const errorAlert = document.getElementById("errorAlert");
+
+    // 儲存項目：{ file, bytes, pageCount }
+    let items = [];
+
+    function hideAlerts() {
+      successAlert.classList.remove("show");
+      errorAlert.classList.remove("show");
+    }
+    function showError(msg) {
+      hideAlerts();
+      errorAlert.textContent = msg;
+      errorAlert.classList.add("show");
+    }
+    function showSuccess(msg) {
+      hideAlerts();
+      successAlert.textContent = msg;
+      successAlert.classList.add("show");
+    }
+    function formatBytes(b) {
+      if (b < 1024 * 1024) return `${(b / 1024).toFixed(1)} KB`;
+      return `${(b / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function renderList() {
+      fileListEl.innerHTML = "";
+      items.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "file-item";
+        row.innerHTML = `
+          <div class="file-left">
+            <div class="file-idx">${idx + 1}</div>
+            <div class="file-meta">
+              <div class="file-name"></div>
+              <div class="file-sub">${item.pageCount} 頁・${formatBytes(item.file.size)}</div>
+            </div>
+          </div>
+          <div class="file-controls">
+            <button type="button" class="icon-btn" ${idx === 0 ? "disabled" : ""} data-act="up" data-idx="${idx}" title="上移">▲</button>
+            <button type="button" class="icon-btn" ${idx === items.length - 1 ? "disabled" : ""} data-act="down" data-idx="${idx}" title="下移">▼</button>
+            <button type="button" class="icon-btn del" data-act="del" data-idx="${idx}" title="移除">✕</button>
+          </div>
+        `;
+        row.querySelector(".file-name").textContent = item.file.name;
+        fileListEl.appendChild(row);
+      });
+
+      clearBtn.style.display = items.length > 0 ? "block" : "none";
+      const totalPages = items.reduce((sum, x) => sum + x.pageCount, 0);
+      if (items.length >= 2) {
+        mergeBtn.disabled = false;
+        mergeBtn.textContent = `開始合併 ${items.length} 個檔案（共 ${totalPages} 頁）`;
+      } else {
+        mergeBtn.disabled = true;
+        mergeBtn.textContent = "開始合併 PDF（需至少 2 個檔案）";
+      }
+    }
+
+    async function addFiles(fileList) {
+      hideAlerts();
+      if (!window.PDFLib) {
+        showError("PDF 引擎仍在載入中，請稍候 1 秒再試。");
+        return;
+      }
+      for (const file of Array.from(fileList)) {
+        if (!file.name.toLowerCase().endsWith(".pdf")) {
+          showError(`已略過非 PDF 檔案：${file.name}`);
+          continue;
+        }
+        try {
+          const bytes = new Uint8Array(await file.arrayBuffer());
+          const pdf = await window.PDFLib.PDFDocument.load(bytes);
+          items.push({ file, bytes, pageCount: pdf.getPageCount() });
+        } catch (err) {
+          showError(`無法讀取「${file.name}」：檔案可能已損毀或受密碼加密保護。`);
+        }
+      }
+      renderList();
+    }
+
+    fileListEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-act]");
+      if (!btn) return;
+      const idx = Number(btn.dataset.idx);
+      const act = btn.dataset.act;
+      if (act === "up" && idx > 0) {
+        [items[idx - 1], items[idx]] = [items[idx], items[idx - 1]];
+      } else if (act === "down" && idx < items.length - 1) {
+        [items[idx], items[idx + 1]] = [items[idx + 1], items[idx]];
+      } else if (act === "del") {
+        items.splice(idx, 1);
+      }
+      renderList();
+    });
+
+    dropZone.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", (e) => {
+      if (e.target.files?.length) addFiles(e.target.files);
+      fileInput.value = "";
+    });
+    ["dragenter", "dragover"].forEach((ev) => dropZone.addEventListener(ev, (e) => { e.preventDefault(); dropZone.classList.add("drag-over"); }));
+    ["dragleave", "drop"].forEach((ev) => dropZone.addEventListener(ev, (e) => { e.preventDefault(); dropZone.classList.remove("drag-over"); }));
+    dropZone.addEventListener("drop", (e) => { if (e.dataTransfer?.files?.length) addFiles(e.dataTransfer.files); });
+    window.addEventListener("dragover", (e) => e.preventDefault());
+    window.addEventListener("drop", (e) => e.preventDefault());
+
+    clearBtn.addEventListener("click", () => { items = []; hideAlerts(); renderList(); });
+
+    mergeBtn.addEventListener("click", async () => {
+      if (items.length < 2) return;
+      hideAlerts();
+      mergeBtn.disabled = true;
+      mergeBtn.textContent = "正在本機合併中...";
+      try {
+        const mergedPdf = await window.PDFLib.PDFDocument.create();
+        for (const item of items) {
+          const srcPdf = await window.PDFLib.PDFDocument.load(item.bytes);
+          const copiedPages = await mergedPdf.copyPages(srcPdf, srcPdf.getPageIndices());
+          copiedPages.forEach((p) => mergedPdf.addPage(p));
+        }
+        const mergedBytes = await mergedPdf.save();
+        const blob = new Blob([mergedBytes], { type: "application/pdf" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "merged.pdf";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        showSuccess(`合併完成！已自動下載「merged.pdf」（共 ${mergedPdf.getPageCount()} 頁）。`);
+      } catch (err) {
+        showError(`合併失敗：${err.message || "請確認 PDF 檔案未受加密保護。"}`);
+      } finally {
+        renderList();
+      }
+    });
+
+    if ("__ADSENSE_CLIENT__") {
+      document.querySelectorAll(".adsbygoogle").forEach(() => {
+        try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (_) {}
+      });
+    }
+  </script>
+</body>
+</html>

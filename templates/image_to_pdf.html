@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>免費圖片轉 PDF 線上工具｜JPG/PNG/WebP 合併轉 PDF（免上傳）— __SITE_NAME__</title>
+  <meta name="description" content="免費線上圖片轉 PDF 工具，支援 JPG、PNG、WebP 多圖拖曳排序，一鍵轉換為標準 A4 或原圖尺寸 PDF。全程瀏覽器本機運算，檔案不上傳伺服器。" />
+  <meta name="keywords" content="圖片轉PDF, JPG轉PDF, PNG轉PDF, 照片轉PDF, 多張圖片合併成PDF, 免費圖片轉PDF" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="__SITE_URL__/image-to-pdf" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="__SITE_NAME__" />
+  <meta property="og:title" content="免費圖片轉 PDF 線上工具｜__SITE_NAME__" />
+  <meta property="og:description" content="支援 JPG/PNG/WebP 多圖自由排序轉成 PDF，100% 瀏覽器本機處理，免上傳更安全。" />
+  <meta property="og:url" content="__SITE_URL__/image-to-pdf" />
+  <meta property="og:locale" content="zh_TW" />
+
+  __ADSENSE_HEAD__
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "__SITE_NAME__ 圖片轉 PDF 工具",
+        "url": "__SITE_URL__/image-to-pdf",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "All",
+        "inLanguage": "zh-Hant",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TWD" },
+        "description": "免費線上圖片轉 PDF 工具，支援 JPG、PNG、WebP 多圖合併與 A4 排版，全程瀏覽器本機完成。"
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "支援哪些圖片格式轉成 PDF？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "支援常見的 JPG、JPEG、PNG 與 WebP 圖片格式，並可一次選取多張照片合併為單一 PDF 檔案。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "照片轉 PDF 會上傳到雲端嗎？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "不會！所有圖片處理與 PDF 封裝都在您的瀏覽器本機完成，非常適合處理身分證件照、發票收據或作業掃描檔。"
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js" defer></script>
+
+  <style>
+    :root {
+      --bg-start: #f4f7fb;
+      --bg-end: #e9eff8;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --success-bg: #ecfdf5;
+      --success-border: #a7f3d0;
+      --success-text: #065f46;
+      --error-bg: #fef2f2;
+      --error-border: #fecaca;
+      --error-text: #991b1b;
+      --shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", -apple-system, sans-serif;
+      background: linear-gradient(180deg, var(--bg-start) 0%, var(--bg-end) 420px, #f8fafc 420px);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .navbar { background: rgba(255,255,255,0.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border-light); position: sticky; top: 0; z-index: 20; }
+    .nav-inner { max-width: 980px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .brand { font-size: 18px; font-weight: 800; color: var(--primary); text-decoration: none; }
+    .nav-links { display: flex; gap: 18px; font-size: 14px; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    .nav-links a:hover, .nav-links a.active { color: var(--primary); font-weight: 700; }
+
+    .ad-slot { max-width: 760px; margin: 20px auto; text-align: center; }
+    .ad-slot-inactive { display: none; }
+    .ad-slot-active { display: block; min-height: 90px; padding: 8px; border-radius: 12px; background: rgba(255,255,255,0.6); border: 1px dashed #cbd5e1; }
+    .ad-label { font-size: 11px; color: #94a3b8; margin-bottom: 4px; }
+
+    .hero-wrap { padding: 32px 20px 24px; }
+    .container { width: 100%; max-width: 640px; margin: 0 auto; background: var(--card-bg); border-radius: 20px; box-shadow: var(--shadow); padding: 36px 32px 28px; }
+    .header { text-align: center; margin-bottom: 24px; }
+    .badge { display: inline-block; font-size: 12px; font-weight: 600; color: #047857; background: #ecfdf5; padding: 4px 12px; border-radius: 999px; margin-bottom: 12px; }
+    .header h1 { font-size: 28px; font-weight: 800; margin-bottom: 8px; }
+    .header p { font-size: 14px; color: var(--muted); }
+
+    .drop-zone { border: 2px dashed var(--border); border-radius: 16px; padding: 32px 20px; text-align: center; cursor: pointer; transition: all 0.2s ease; background: #f8fafc; }
+    .drop-zone:hover, .drop-zone.drag-over { border-color: var(--primary); background: var(--primary-soft); }
+    .drop-title { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+    .drop-subtitle { font-size: 13px; color: var(--muted); }
+    .drop-subtitle span { color: var(--primary); font-weight: 600; text-decoration: underline; }
+    #fileInput { display: none; }
+
+    .options-row { display: none; margin-top: 16px; padding: 12px 14px; border-radius: 12px; background: #f8fafc; border: 1px solid var(--border-light); align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .options-row.show { display: flex; }
+    .options-row label { font-size: 13px; font-weight: 600; }
+    .select-input { padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border); font-family: inherit; font-size: 13px; background: #fff; }
+
+    .file-list { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .file-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-radius: 12px; background: #f8fafc; border: 1px solid var(--border-light); }
+    .file-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .thumb { width: 42px; height: 42px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border-light); flex-shrink: 0; background: #fff; }
+    .file-meta { min-width: 0; }
+    .file-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 290px; }
+    .file-sub { font-size: 12px; color: var(--muted); }
+    .file-controls { display: flex; gap: 4px; flex-shrink: 0; }
+    .icon-btn { border: 1px solid var(--border-light); background: #fff; color: var(--text); padding: 4px 8px; border-radius: 8px; font-size: 12px; cursor: pointer; }
+    .icon-btn:hover:not(:disabled) { background: #e2e8f0; }
+    .icon-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .icon-btn.del { color: #dc2626; }
+
+    .actions { margin-top: 20px; display: flex; gap: 10px; }
+    .btn { width: 100%; padding: 13px 20px; border: none; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.2s ease; }
+    .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 6px 16px rgba(37,99,235,0.22); }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); transform: translateY(-1px); }
+    .btn-primary:disabled { background: #94a3b8; box-shadow: none; cursor: not-allowed; }
+    .btn-secondary { background: #f1f5f9; color: var(--text); width: auto; white-space: nowrap; }
+    .btn-secondary:hover { background: var(--border-light); }
+
+    .alert { display: none; margin-top: 16px; padding: 14px 16px; border-radius: 12px; font-size: 14px; }
+    .alert.show { display: block; }
+    .alert-success { background: var(--success-bg); border: 1px solid var(--success-border); color: var(--success-text); }
+    .alert-error { background: var(--error-bg); border: 1px solid var(--error-border); color: var(--error-text); }
+    .card-note { margin-top: 20px; padding-top: 14px; border-top: 1px solid #f1f5f9; text-align: center; font-size: 12px; color: var(--muted); }
+
+    .seo-section { max-width: 920px; margin: 36px auto; padding: 0 20px; }
+    .section-title { font-size: 22px; font-weight: 700; text-align: center; margin-bottom: 20px; }
+    .steps-box { background: #fff; border: 1px solid var(--border-light); border-radius: 16px; padding: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+    .step-item { display: flex; gap: 12px; }
+    .step-num { flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--primary-soft); color: var(--primary); font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+    .step-item h3 { font-size: 15px; margin-bottom: 4px; }
+    .step-item p { font-size: 13.5px; color: var(--muted); }
+    .faq-list { display: flex; flex-direction: column; gap: 12px; }
+    .faq-item { background: #fff; border: 1px solid var(--border-light); border-radius: 12px; padding: 16px 20px; }
+    .faq-item summary { font-size: 15px; font-weight: 600; cursor: pointer; }
+    .faq-item p { margin-top: 8px; font-size: 14px; color: #475569; }
+
+    .site-footer { margin-top: 56px; background: #fff; border-top: 1px solid var(--border-light); padding: 28px 20px 36px; text-align: center; font-size: 13px; color: var(--muted); }
+    .footer-links { margin-bottom: 10px; display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; }
+    .footer-links a { color: var(--muted); text-decoration: none; }
+    .footer-links a:hover { color: var(--primary); }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="/" class="brand">__SITE_NAME__</a>
+      <div class="nav-links">
+        <a href="/">PDF 轉 Word</a>
+        <a href="/merge-pdf">PDF 合併</a>
+        <a href="/split-pdf">PDF 分割</a>
+        <a href="/image-to-pdf" class="active">圖片轉 PDF</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="ad-slot __ADSENSE_CLASS__">
+    <div class="ad-label">廣告</div>
+    <ins class="adsbygoogle" style="display:block" data-ad-client="__ADSENSE_CLIENT__" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  </div>
+
+  <div class="hero-wrap">
+    <main class="container">
+      <header class="header">
+        <div class="badge">100% 瀏覽器本機處理・不上傳伺服器</div>
+        <h1>圖片轉 PDF 工具</h1>
+        <p>支援 JPG、PNG、WebP 多張照片一次合併成 PDF，可選擇標準 A4 或保留原圖尺寸。</p>
+      </header>
+
+      <div id="dropZone" class="drop-zone" role="button" tabindex="0">
+        <div class="drop-title">將圖片拖曳至此處</div>
+        <div class="drop-subtitle">或 <span>點擊選取圖片</span>（支援 JPG / PNG / WebP，可多選）</div>
+        <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" multiple />
+      </div>
+
+      <div id="optionsRow" class="options-row">
+        <label for="pageMode">PDF 頁面版面：</label>
+        <select id="pageMode" class="select-input">
+          <option value="a4">標準 A4 頁面（自動等比例置中、適合列印）</option>
+          <option value="fit">符合圖片原始尺寸（無留白邊框）</option>
+        </select>
+      </div>
+
+      <div id="fileList" class="file-list"></div>
+
+      <div class="actions">
+        <button type="button" id="convertBtn" class="btn btn-primary" disabled>開始轉換為 PDF</button>
+        <button type="button" id="clearBtn" class="btn btn-secondary" style="display:none;">全部清除</button>
+      </div>
+
+      <div id="successAlert" class="alert alert-success"></div>
+      <div id="errorAlert" class="alert alert-error"></div>
+
+      <div class="card-note">
+        隱私安全保證：所有照片轉檔皆於您的瀏覽器本機完成，處理證件或收據照片也完全放心。
+      </div>
+    </main>
+  </div>
+
+  <div class="ad-slot __ADSENSE_CLASS__">
+    <div class="ad-label">廣告</div>
+    <ins class="adsbygoogle" style="display:block" data-ad-client="__ADSENSE_CLIENT__" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  </div>
+
+  <section class="seo-section">
+    <h2 class="section-title">三步驟將多張照片合併成 PDF</h2>
+    <div class="steps-box">
+      <div class="step-item">
+        <div class="step-num">1</div>
+        <div><h3>上傳圖片或照片</h3><p>拖曳或選取多張 JPG、PNG、WebP 圖片，立即預覽縮圖。</p></div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">2</div>
+        <div><h3>排序與選擇尺寸</h3><p>調整照片先後順序，並選擇「標準 A4」或「符合原圖尺寸」。</p></div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">3</div>
+        <div><h3>秒速下載 PDF</h3><p>點擊轉換後即時於本機產出 <code>images.pdf</code> 並自動下載。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="seo-section">
+    <h2 class="section-title">常見問題（FAQ）</h2>
+    <div class="faq-list">
+      <details class="faq-item" open>
+        <summary>可以一次把多張 JPG 或 PNG 合併成同一個 PDF 嗎？</summary>
+        <p>可以！每張圖片會依序成為 PDF 中的一頁，並支援隨時用上下箭頭調整順序。</p>
+      </details>
+      <details class="faq-item">
+        <summary>手機拍的照片檔案很大也可以轉嗎？</summary>
+        <p>可以。因為全部在您的裝置本機運算，不受伺服器網路上傳速度限制，轉換速度非常快。</p>
+      </details>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="footer-links">
+      <a href="/">PDF 轉 Word</a>
+      <a href="/merge-pdf">PDF 合併</a>
+      <a href="/split-pdf">PDF 分割</a>
+      <a href="/image-to-pdf">圖片轉 PDF</a>
+      <a href="/about">關於我們</a>
+      <a href="/privacy">隱私權政策</a>
+      <a href="/terms">使用條款</a>
+    </div>
+    <div>© 2026 __SITE_NAME__</div>
+  </footer>
+
+  <script>
+    const dropZone = document.getElementById("dropZone");
+    const fileInput = document.getElementById("fileInput");
+    const optionsRow = document.getElementById("optionsRow");
+    const pageMode = document.getElementById("pageMode");
+    const fileListEl = document.getElementById("fileList");
+    const convertBtn = document.getElementById("convertBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const successAlert = document.getElementById("successAlert");
+    const errorAlert = document.getElementById("errorAlert");
+
+    let items = []; // { file, thumbUrl }
+
+    function hideAlerts() { successAlert.classList.remove("show"); errorAlert.classList.remove("show"); }
+    function showError(msg) { hideAlerts(); errorAlert.textContent = msg; errorAlert.classList.add("show"); }
+    function showSuccess(msg) { hideAlerts(); successAlert.textContent = msg; successAlert.classList.add("show"); }
+    function formatBytes(b) {
+      if (b < 1024 * 1024) return `${(b / 1024).toFixed(1)} KB`;
+      return `${(b / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function renderList() {
+      fileListEl.innerHTML = "";
+      items.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "file-item";
+        row.innerHTML = `
+          <div class="file-left">
+            <img class="thumb" src="${item.thumbUrl}" alt="" />
+            <div class="file-meta">
+              <div class="file-name"></div>
+              <div class="file-sub">第 ${idx + 1} 頁・${formatBytes(item.file.size)}</div>
+            </div>
+          </div>
+          <div class="file-controls">
+            <button type="button" class="icon-btn" ${idx === 0 ? "disabled" : ""} data-act="up" data-idx="${idx}">▲</button>
+            <button type="button" class="icon-btn" ${idx === items.length - 1 ? "disabled" : ""} data-act="down" data-idx="${idx}">▼</button>
+            <button type="button" class="icon-btn del" data-act="del" data-idx="${idx}">✕</button>
+          </div>
+        `;
+        row.querySelector(".file-name").textContent = item.file.name;
+        fileListEl.appendChild(row);
+      });
+
+      optionsRow.classList.toggle("show", items.length > 0);
+      clearBtn.style.display = items.length > 0 ? "block" : "none";
+      convertBtn.disabled = items.length === 0;
+      convertBtn.textContent = items.length > 0 ? `將 ${items.length} 張圖片轉換為 PDF` : "開始轉換為 PDF";
+    }
+
+    function addFiles(fileList) {
+      hideAlerts();
+      for (const file of Array.from(fileList)) {
+        if (!file.type.startsWith("image/")) {
+          showError(`已略過非圖片檔案：${file.name}`);
+          continue;
+        }
+        items.push({ file, thumbUrl: URL.createObjectURL(file) });
+      }
+      renderList();
+    }
+
+    function imageToPngBytes(file) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          canvas.width = img.naturalWidth;
+          canvas.height = img.naturalHeight;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0);
+          URL.revokeObjectURL(url);
+          canvas.toBlob(async (blob) => {
+            if (!blob) return reject(new Error("圖片轉換失敗"));
+            resolve(new Uint8Array(await blob.arrayBuffer()));
+          }, "image/png");
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error(`無法讀取圖片：${file.name}`)); };
+        img.src = url;
+      });
+    }
+
+    fileListEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-act]");
+      if (!btn) return;
+      const idx = Number(btn.dataset.idx);
+      const act = btn.dataset.act;
+      if (act === "up" && idx > 0) [items[idx - 1], items[idx]] = [items[idx], items[idx - 1]];
+      else if (act === "down" && idx < items.length - 1) [items[idx], items[idx + 1]] = [items[idx + 1], items[idx]];
+      else if (act === "del") { URL.revokeObjectURL(items[idx].thumbUrl); items.splice(idx, 1); }
+      renderList();
+    });
+
+    dropZone.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", (e) => { if (e.target.files?.length) addFiles(e.target.files); fileInput.value = ""; });
+    ["dragenter", "dragover"].forEach((ev) => dropZone.addEventListener(ev, (e) => { e.preventDefault(); dropZone.classList.add("drag-over"); }));
+    ["dragleave", "drop"].forEach((ev) => dropZone.addEventListener(ev, (e) => { e.preventDefault(); dropZone.classList.remove("drag-over"); }));
+    dropZone.addEventListener("drop", (e) => { if (e.dataTransfer?.files?.length) addFiles(e.dataTransfer.files); });
+    window.addEventListener("dragover", (e) => e.preventDefault());
+    window.addEventListener("drop", (e) => e.preventDefault());
+
+    clearBtn.addEventListener("click", () => {
+      items.forEach((x) => URL.revokeObjectURL(x.thumbUrl));
+      items = [];
+      hideAlerts();
+      renderList();
+    });
+
+    convertBtn.addEventListener("click", async () => {
+      if (!items.length) return;
+      if (!window.PDFLib) { showError("PDF 引擎仍在載入中，請稍候 1 秒再試。"); return; }
+      hideAlerts();
+      convertBtn.disabled = true;
+      convertBtn.textContent = "正在本機產生 PDF...";
+
+      try {
+        const pdfDoc = await window.PDFLib.PDFDocument.create();
+        const mode = pageMode.value;
+        const A4_W = 595.28;
+        const A4_H = 841.89;
+        const MARGIN = 24;
+
+        for (const item of items) {
+          let embedded;
+          if (item.file.type === "image/jpeg") {
+            const bytes = new Uint8Array(await item.file.arrayBuffer());
+            embedded = await pdfDoc.embedJpg(bytes);
+          } else if (item.file.type === "image/png") {
+            const bytes = new Uint8Array(await item.file.arrayBuffer());
+            embedded = await pdfDoc.embedPng(bytes);
+          } else {
+            const pngBytes = await imageToPngBytes(item.file);
+            embedded = await pdfDoc.embedPng(pngBytes);
+          }
+
+          const { width, height } = embedded.scale(1);
+          if (mode === "fit") {
+            const page = pdfDoc.addPage([width, height]);
+            page.drawImage(embedded, { x: 0, y: 0, width, height });
+          } else {
+            const isLandscape = width > height;
+            const pageW = isLandscape ? A4_H : A4_W;
+            const pageH = isLandscape ? A4_W : A4_H;
+            const page = pdfDoc.addPage([pageW, pageH]);
+            const maxW = pageW - MARGIN * 2;
+            const maxH = pageH - MARGIN * 2;
+            const scale = Math.min(maxW / width, maxH / height);
+            const drawW = width * scale;
+            const drawH = height * scale;
+            page.drawImage(embedded, {
+              x: (pageW - drawW) / 2,
+              y: (pageH - drawH) / 2,
+              width: drawW,
+              height: drawH,
+            });
+          }
+        }
+
+        const outBytes = await pdfDoc.save();
+        const blob = new Blob([outBytes], { type: "application/pdf" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "images.pdf";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        showSuccess(`轉換完成！已自動下載「images.pdf」（共 ${items.length} 頁）。`);
+      } catch (err) {
+        showError(`轉換失敗：${err.message || "請確認圖片檔案是否正常。"}`);
+      } finally {
+        renderList();
+      }
+    });
+
+    if ("__ADSENSE_CLIENT__") {
+      document.querySelectorAll(".adsbygoogle").forEach(() => {
+        try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (_) {}
+      });
+    }
+  </script>
+</body>
+</html>
