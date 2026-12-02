@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDF 轉 Word 線上工具</title>
+  <style>
+    :root {
+      --bg-gradient-start: #f4f7fb;
+      --bg-gradient-end: #e9eff8;
+      --card-bg: #ffffff;
+      --text-primary: #1e293b;
+      --text-secondary: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --border: #cbd5e1;
+      --success-bg: #ecfdf5;
+      --success-border: #a7f3d0;
+      --success-text: #065f46;
+      --error-bg: #fef2f2;
+      --error-border: #fecaca;
+      --error-text: #991b1b;
+      --shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, var(--bg-gradient-start), var(--bg-gradient-end));
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 560px;
+      background: var(--card-bg);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      padding: 36px 32px 28px;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .header h1 {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .header p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* 拖曳上傳區 */
+    .drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: 16px;
+      padding: 36px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: #f8fafc;
+      position: relative;
+    }
+
+    .drop-zone:hover,
+    .drop-zone.drag-over {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .drop-zone.disabled {
+      pointer-events: none;
+      opacity: 0.6;
+    }
+
+    .upload-icon {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 14px;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      border-radius: 14px;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12);
+    }
+
+    .drop-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .drop-subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .drop-subtitle span {
+      color: var(--primary);
+      font-weight: 600;
+      text-decoration: underline;
+    }
+
+    #fileInput {
+      display: none;
+    }
+
+    /* 已選取檔案卡片 */
+    .file-card {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+    }
+
+    .file-card.show {
+      display: flex;
+    }
+
+    .file-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .file-icon {
+      flex-shrink: 0;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: #fee2e2;
+      color: #dc2626;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .file-meta {
+      min-width: 0;
+    }
+
+    .file-name {
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-size {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .remove-btn {
+      flex-shrink: 0;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .remove-btn:hover {
+      background: #e2e8f0;
+      color: var(--text-primary);
+    }
+
+    /* 主操作按鈕 */
+    .actions {
+      margin-top: 20px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 13px 20px;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.22);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:disabled {
+      background: #94a3b8;
+      box-shadow: none;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: var(--text-primary);
+      display: none;
+    }
+
+    .btn-secondary:hover {
+      background: #e2e8f0;
+    }
+
+    .btn-secondary.show {
+      display: block;
+    }
+
+    /* 轉檔中動畫區塊 */
+    .loading-box {
+      display: none;
+      margin-top: 22px;
+      padding: 20px;
+      border-radius: 14px;
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      text-align: center;
+    }
+
+    .loading-box.show {
+      display: block;
+    }
+
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 3.5px solid #bfdbfe;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      margin: 0 auto 12px;
+      animation: spin 0.85s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .loading-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #1e40af;
+      margin-bottom: 6px;
+    }
+
+    .loading-desc {
+      font-size: 13px;
+      color: #3b82f6;
+      margin-bottom: 14px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: #dbeafe;
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-bar {
+      width: 40%;
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      position: absolute;
+      left: -40%;
+      animation: indeterminate 1.4s ease-in-out infinite;
+    }
+
+    @keyframes indeterminate {
+      0% {
+        left: -40%;
+      }
+      50% {
+        left: 35%;
+      }
+      100% {
+        left: 100%;
+      }
+    }
+
+    /* 狀態訊息區塊 */
+    .alert {
+      display: none;
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .alert.show {
+      display: block;
+    }
+
+    .alert-success {
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      color: var(--success-text);
+    }
+
+    .alert-error {
+      background: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: var(--error-text);
+    }
+
+    .footer-note {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid #f1f5f9;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <div class="badge">線上轉檔・高還原度排版</div>
+      <h1>PDF 轉 Word 線上工具</h1>
+      <p>高度保留原始 PDF 的表格、圖片與版面結構，免安裝軟體，轉檔完成後自動下載 <code>.docx</code>。</p>
+    </header>
+
+    <!-- 拖曳上傳區 -->
+    <div id="dropZone" class="drop-zone" role="button" tabindex="0" aria-label="拖曳或點擊選擇 PDF 檔案">
+      <div class="upload-icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="17 8 12 3 7 8" />
+          <line x1="12" y1="3" x2="12" y2="15" />
+        </svg>
+      </div>
+      <div class="drop-title">將 PDF 檔案拖曳至此處</div>
+      <div class="drop-subtitle">或 <span>點擊選擇本機檔案</span>（單檔上限 50 MB）</div>
+      <input type="file" id="fileInput" accept=".pdf,application/pdf" />
+    </div>
+
+    <!-- 已選取的檔案資訊 -->
+    <div id="fileCard" class="file-card">
+      <div class="file-info">
+        <div class="file-icon">PDF</div>
+        <div class="file-meta">
+          <div id="fileName" class="file-name"></div>
+          <div id="fileSize" class="file-size"></div>
+        </div>
+      </div>
+      <button type="button" id="removeBtn" class="remove-btn">移除</button>
+    </div>
+
+    <!-- 按鈕區 -->
+    <div class="actions">
+      <button type="button" id="convertBtn" class="btn btn-primary" disabled>
+        開始轉換為 Word (.docx)
+      </button>
+      <button type="button" id="redownloadBtn" class="btn btn-secondary">
+        重新下載
+      </button>
+    </div>
+
+    <!-- 轉檔中動畫 -->
+    <div id="loadingBox" class="loading-box" aria-live="polite">
+      <div class="spinner"></div>
+      <div class="loading-title">正在轉換中，請稍候...</div>
+      <div class="loading-desc">正在解析 PDF 表格、圖片與排版格式，頁數較多時可能需要數十秒。</div>
+      <div class="progress-track">
+        <div class="progress-bar"></div>
+      </div>
+    </div>
+
+    <!-- 成功 / 錯誤提示 -->
+    <div id="successAlert" class="alert alert-success" role="status"></div>
+    <div id="errorAlert" class="alert alert-error" role="alert"></div>
+
+    <footer class="footer-note">
+      轉檔完成並送出下載後，伺服器會立即自動刪除您的原始檔案與暫存檔，不保留任何副本。<br />
+      若使用免費雲端主機，首次開啟或久未操作時可能需要等待約 20～40 秒喚醒伺服器。
+    </footer>
+  </main>
+
+  <script>
+    const MAX_FILE_SIZE_MB = 50;
+    const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
+
+    const dropZone = document.getElementById("dropZone");
+    const fileInput = document.getElementById("fileInput");
+    const fileCard = document.getElementById("fileCard");
+    const fileNameEl = document.getElementById("fileName");
+    const fileSizeEl = document.getElementById("fileSize");
+    const removeBtn = document.getElementById("removeBtn");
+    const convertBtn = document.getElementById("convertBtn");
+    const redownloadBtn = document.getElementById("redownloadBtn");
+    const loadingBox = document.getElementById("loadingBox");
+    const successAlert = document.getElementById("successAlert");
+    const errorAlert = document.getElementById("errorAlert");
+
+    let selectedFile = null;
+    let lastDownloadUrl = null;
+    let lastDownloadName = null;
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function hideAlerts() {
+      successAlert.classList.remove("show");
+      errorAlert.classList.remove("show");
+      successAlert.textContent = "";
+      errorAlert.textContent = "";
+    }
+
+    function showError(message) {
+      hideAlerts();
+      errorAlert.textContent = message;
+      errorAlert.classList.add("show");
+    }
+
+    function showSuccess(message) {
+      hideAlerts();
+      successAlert.textContent = message;
+      successAlert.classList.add("show");
+    }
+
+    function clearLastDownload() {
+      if (lastDownloadUrl) {
+        URL.revokeObjectURL(lastDownloadUrl);
+        lastDownloadUrl = null;
+        lastDownloadName = null;
+      }
+      redownloadBtn.classList.remove("show");
+    }
+
+    function setLoading(isLoading) {
+      loadingBox.classList.toggle("show", isLoading);
+      dropZone.classList.toggle("disabled", isLoading);
+      convertBtn.disabled = isLoading || !selectedFile;
+      removeBtn.disabled = isLoading;
+      convertBtn.textContent = isLoading ? "轉檔處理中..." : "開始轉換為 Word (.docx)";
+    }
+
+    function selectFile(file) {
+      hideAlerts();
+      clearLastDownload();
+
+      if (!file) return;
+
+      // 前端基本防呆檢查
+      if (!file.name.toLowerCase().endsWith(".pdf")) {
+        showError("檔案格式錯誤：請選擇副檔名為 .pdf 的檔案。");
+        return;
+      }
+
+      if (file.size === 0) {
+        showError("選擇的檔案是空的（0 位元組），請確認檔案是否正常。");
+        return;
+      }
+
+      if (file.size > MAX_FILE_SIZE_BYTES) {
+        showError(`檔案大小超過上限（最大 ${MAX_FILE_SIZE_MB} MB），請選擇較小的 PDF 檔案。`);
+        return;
+      }
+
+      selectedFile = file;
+      fileNameEl.textContent = file.name;
+      fileSizeEl.textContent = formatBytes(file.size);
+      fileCard.classList.add("show");
+      convertBtn.disabled = false;
+    }
+
+    function resetFile() {
+      selectedFile = null;
+      fileInput.value = "";
+      fileCard.classList.remove("show");
+      convertBtn.disabled = true;
+      hideAlerts();
+      clearLastDownload();
+    }
+
+    function triggerDownload(url, filename) {
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    // 點擊與鍵盤操作觸發檔案選擇
+    dropZone.addEventListener("click", () => fileInput.click());
+    dropZone.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        fileInput.click();
+      }
+    });
+
+    fileInput.addEventListener("change", (e) => {
+      if (e.target.files && e.target.files.length > 0) {
+        selectFile(e.target.files[0]);
+      }
+    });
+
+    // 拖曳事件處理
+    ["dragenter", "dragover"].forEach((eventName) => {
+      dropZone.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropZone.classList.add("drag-over");
+      });
+    });
+
+    ["dragleave", "drop"].forEach((eventName) => {
+      dropZone.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropZone.classList.remove("drag-over");
+      });
+    });
+
+    dropZone.addEventListener("drop", (e) => {
+      const files = e.dataTransfer?.files;
+      if (files && files.length > 0) {
+        selectFile(files[0]);
+      }
+    });
+
+    // 防止檔案拖到視窗其他位置時被瀏覽器直接開啟
+    window.addEventListener("dragover", (e) => e.preventDefault());
+    window.addEventListener("drop", (e) => e.preventDefault());
+
+    removeBtn.addEventListener("click", resetFile);
+
+    redownloadBtn.addEventListener("click", () => {
+      if (lastDownloadUrl && lastDownloadName) {
+        triggerDownload(lastDownloadUrl, lastDownloadName);
+      }
+    });
+
+    // 執行轉檔 API 呼叫
+    convertBtn.addEventListener("click", async () => {
+      if (!selectedFile) return;
+
+      hideAlerts();
+      clearLastDownload();
+      setLoading(true);
+
+      const formData = new FormData();
+      formData.append("file", selectedFile);
+
+      try {
+        const response = await fetch("/api/convert", {
+          method: "POST",
+          body: formData,
+        });
+
+        if (!response.ok) {
+          let errorMessage = `轉檔失敗（HTTP ${response.status}）`;
+          try {
+            const errorData = await response.json();
+            if (errorData && errorData.detail) {
+              errorMessage = errorData.detail;
+            }
+          } catch (_) {
+            // 若後端非 JSON 回應則保留預設訊息
+          }
+          throw new Error(errorMessage);
+        }
+
+        const blob = await response.blob();
+        const headerFilename = response.headers.get("X-Output-Filename");
+        const fallbackName = selectedFile.name.replace(/\.pdf$/i, "") + ".docx";
+        const outputName = headerFilename ? decodeURIComponent(headerFilename) : fallbackName;
+
+        lastDownloadUrl = URL.createObjectURL(blob);
+        lastDownloadName = outputName;
+
+        // 自動觸發下載
+        triggerDownload(lastDownloadUrl, lastDownloadName);
+
+        redownloadBtn.classList.add("show");
+        showSuccess(`轉檔成功！已自動開始下載「${outputName}」。`);
+      } catch (err) {
+        showError(err.message || "連線至伺服器失敗或逾時，請稍後再試。");
+      } finally {
+        setLoading(false);
+      }
+    });
+  </script>
+</body>
+</html>

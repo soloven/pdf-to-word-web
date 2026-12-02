@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: pdf-to-word-web
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: MAX_FILE_SIZE_MB
+        value: "50"
+      - key: MAX_CONCURRENT_JOBS
+        value: "2"
