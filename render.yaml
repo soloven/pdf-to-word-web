@@ -6,6 +6,6 @@ services:
     healthCheckPath: /health
     envVars:
       - key: MAX_FILE_SIZE_MB
-        value: "50"
+        value: "200"
       - key: MAX_CONCURRENT_JOBS
         value: "2"

@@ -391,7 +391,7 @@
         </svg>
       </div>
       <div class="drop-title">將 PDF 檔案拖曳至此處</div>
-      <div class="drop-subtitle">或 <span>點擊選擇本機檔案</span>（單檔上限 50 MB）</div>
+      <div class="drop-subtitle">或 <span>點擊選擇本機檔案</span>（單檔上限 __MAX_FILE_SIZE_MB__ MB）</div>
       <input type="file" id="fileInput" accept=".pdf,application/pdf" />
     </div>
 
@@ -438,7 +438,7 @@
   </main>
 
   <script>
-    const MAX_FILE_SIZE_MB = 50;
+    const MAX_FILE_SIZE_MB = __MAX_FILE_SIZE_MB__;
     const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
 
     const dropZone = document.getElementById("dropZone");

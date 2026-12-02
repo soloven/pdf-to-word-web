@@ -5,7 +5,7 @@ import tempfile
 from pathlib import Path
 from urllib.parse import quote
 
-import fitz  # PyMuPDF (隨 pdf2docx 自動安裝，用於預先檢查 PDF 完整性與加密狀態)
+import pymupdf as fitz  # PyMuPDF (隨 pdf2docx 自動安裝，用於預先檢查 PDF 完整性與加密狀態)
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, HTMLResponse
@@ -17,17 +17,18 @@ from starlette.background import BackgroundTask
 # ---------------------------------------------------------------------------
 BASE_DIR = Path(__file__).resolve().parent
 INDEX_HTML_PATH = BASE_DIR / "templates" / "index.html"
-MAX_FILE_SIZE_MB = int(os.getenv("MAX_FILE_SIZE_MB", "50"))
+MAX_FILE_SIZE_MB = int(os.getenv("MAX_FILE_SIZE_MB", "200"))
 MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024
 MAX_CONCURRENT_JOBS = int(os.getenv("MAX_CONCURRENT_JOBS", "2"))
+UPLOAD_CHUNK_SIZE = 1024 * 1024  # 1 MB 串流寫入，降低大檔案記憶體峰值
 
-# 限制同時轉檔數量，避免免費方案雲端容器記憶體不足（OOM）
+# 限制同時轉檔數量，避免雲端容器記憶體不足（OOM）
 conversion_semaphore = asyncio.Semaphore(MAX_CONCURRENT_JOBS)
 
 app = FastAPI(
     title="PDF 轉 Word 線上網頁工具",
     description="使用 FastAPI 與 pdf2docx 進行高還原度 PDF 轉 DOCX 轉檔",
-    version="1.1.0",
+    version="1.2.0",
 )
 
 
@@ -92,10 +93,11 @@ async def health_check() -> dict[str, str]:
 
 @app.get("/", response_class=HTMLResponse)
 async def serve_index() -> HTMLResponse:
-    """提供單頁式繁體中文前端網頁。"""
+    """提供單頁式繁體中文前端網頁，並自動注入目前檔案大小上限設定。"""
     if not INDEX_HTML_PATH.exists():
         raise HTTPException(status_code=500, detail="找不到前端網頁檔案 templates/index.html。")
     html_content = INDEX_HTML_PATH.read_text(encoding="utf-8")
+    html_content = html_content.replace("__MAX_FILE_SIZE_MB__", str(MAX_FILE_SIZE_MB))
     return HTMLResponse(content=html_content)
 
 
@@ -104,46 +106,55 @@ async def convert_endpoint(file: UploadFile = File(...)) -> FileResponse:
     """接收上傳的 PDF，轉換為 DOCX 並回傳下載，完成後自動刪除伺服器暫存檔。"""
     original_filename = file.filename or ""
     if not original_filename.lower().endswith(".pdf"):
+        await file.close()
         raise HTTPException(
             status_code=400,
             detail="檔案格式錯誤：僅支援副檔名為 .pdf 的檔案。",
         )
 
-    # 讀取上傳內容並檢查大小與 PDF 檔頭特徵（Magic Bytes）
-    content = await file.read()
-    await file.close()
-
-    if not content:
-        raise HTTPException(
-            status_code=400,
-            detail="上傳的檔案是空的（0 位元組），請確認後重試。",
-        )
-
-    if len(content) > MAX_FILE_SIZE_BYTES:
-        raise HTTPException(
-            status_code=413,
-            detail=f"檔案大小超過上限（最大 {MAX_FILE_SIZE_MB} MB），請壓縮後再試。",
-        )
-
-    # 標準 PDF 檔案在前 1024 bytes 內必包含 %PDF- 標記
-    if b"%PDF-" not in content[:1024]:
-        raise HTTPException(
-            status_code=400,
-            detail="檔案內容不是有效的 PDF 格式（可能是修改過副檔名的其他檔案）。",
-        )
-
-    # 建立本次請求專用的暫存資料夾
+    # 建立本次請求專用的暫存資料夾，採用分塊串流寫入以節省記憶體
     temp_dir = tempfile.mkdtemp(prefix="pdf2docx_")
     pdf_path = os.path.join(temp_dir, "input.pdf")
     docx_path = os.path.join(temp_dir, "output.docx")
 
     try:
+        total_bytes = 0
+        header_sample = bytearray()
+
         with open(pdf_path, "wb") as f:
-            f.write(content)
+            while True:
+                chunk = await file.read(UPLOAD_CHUNK_SIZE)
+                if not chunk:
+                    break
+                total_bytes += len(chunk)
+                if total_bytes > MAX_FILE_SIZE_BYTES:
+                    raise HTTPException(
+                        status_code=413,
+                        detail=f"檔案大小超過上限（最大 {MAX_FILE_SIZE_MB} MB），請壓縮後再試。",
+                    )
+                if len(header_sample) < 1024:
+                    header_sample.extend(chunk[: 1024 - len(header_sample)])
+                f.write(chunk)
+
+        if total_bytes == 0:
+            raise HTTPException(
+                status_code=400,
+                detail="上傳的檔案是空的（0 位元組），請確認後重試。",
+            )
+
+        # 標準 PDF 檔案在前 1024 bytes 內必包含 %PDF- 標記
+        if b"%PDF-" not in bytes(header_sample):
+            raise HTTPException(
+                status_code=400,
+                detail="檔案內容不是有效的 PDF 格式（可能是修改過副檔名的其他檔案）。",
+            )
 
         # 排隊進入轉檔執行緒池，避免多人同時轉檔導致雲端記憶體爆掉
         async with conversion_semaphore:
             await run_in_threadpool(convert_pdf_to_docx, pdf_path, docx_path)
+    except HTTPException:
+        cleanup_temp_dir(temp_dir)
+        raise
     except ValueError as exc:
         cleanup_temp_dir(temp_dir)
         raise HTTPException(status_code=422, detail=str(exc)) from exc
@@ -156,6 +167,8 @@ async def convert_endpoint(file: UploadFile = File(...)) -> FileResponse:
             status_code=500,
             detail=f"伺服器發生未預期的錯誤：{exc}",
         ) from exc
+    finally:
+        await file.close()
 
     # 組合下載檔名（保留原檔名並將副檔名改為 .docx）
     output_stem = Path(original_filename).stem or "converted"
